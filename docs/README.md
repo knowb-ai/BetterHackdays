@@ -35,6 +35,7 @@ tools.
 - [HotMem Work OS MCP Decision](./design-decision-hotmem-work-os.md)
 - [MCP Server](./mcp-server.md)
 - [MVP Scope](./mvp-scope.md)
+- [First-Time Organization Setup](./organization-setup.md)
 - [Hackathon Playbook](./hackathon-playbook.md)
 - [Event Ingest](./event-ingest.md)
 - [Event Ingest Schema](./event-ingest-schema.md)

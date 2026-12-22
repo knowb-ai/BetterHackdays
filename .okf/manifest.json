@@ -36,7 +36,7 @@
       "title": "BetterHackdays Docs",
       "source_path": "docs/README.md",
       "okf_path": "docs/.okf/README.okf.json",
-      "sha256": "c4d8e58383c8dbcd8ea8f35396d28106be4a23e24a4587dd4361ca2fa9774390"
+      "sha256": "e890c828dfe33a186b9d7e5c95988eb1fe4e93da95dd2f1554307b9a2f1c591d"
     },
     {
       "id": "betterhackdays.docs.design-decision-hotmem-work-os",
@@ -107,6 +107,13 @@
       "source_path": "docs/one-user-validation.md",
       "okf_path": "docs/.okf/one-user-validation.okf.json",
       "sha256": "d88955781487809e33a4d6244aac1da5cd0083c1b066d1878f9965c04adfbe07"
+    },
+    {
+      "id": "betterhackdays.docs.organization-setup",
+      "title": "First-Time Organization Setup",
+      "source_path": "docs/organization-setup.md",
+      "okf_path": "docs/.okf/organization-setup.okf.json",
+      "sha256": "6635e5349536de2b6a3027e4df89b4e69f778a0044a654e66d4d425c27aecad0"
     },
     {
       "id": "betterhackdays.docs.prep-checklist",

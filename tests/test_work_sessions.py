@@ -3,6 +3,8 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 from typing import Any
 from unittest import mock
 
@@ -373,9 +375,53 @@ class TaskTest(WorkSessionCase):
         self.assertIn("instead of creating it again", created["detail"])
 
         task = self.add()
+        with fail_on("/labels"):
+            halfway = self.update("ben", task, "in_progress")
+        self.assertEqual(halfway["status"], "partly_done")
+        self.assertIn("Repeat the same call", halfway["detail"])
+
         with fail_on("/comments"):
             updated = self.update("ben", task, "in_progress")
         self.assertEqual((updated["status"], updated["task"]["status"]), ("partly_done", "in_progress"))
+
+
+class ConnectionTest(WorkSessionCase):
+    def failing(self, error: Exception, times: int, method: str) -> Any:
+        """Fail the first few requests of one method, then behave normally."""
+        real, left = urllib.request.urlopen, [times]
+        self.tried = 0
+
+        def urlopen(request: Any, **kwargs: Any) -> Any:
+            if request.get_method() == method:
+                self.tried += 1
+                if left[0]:
+                    left[0] -= 1
+                    raise error
+            return real(request, **kwargs)
+
+        return mock.patch.object(urllib.request, "urlopen", urlopen)
+
+    def test_a_dropped_connection_is_tried_again(self) -> None:
+        session = self.start()
+        dropped = urllib.error.URLError("handshake timed out")
+        with self.failing(dropped, 2, "GET"):
+            self.assertEqual(self.run_as("ben", "session_get", session)["status"], "ok")
+        with self.failing(dropped, 2, "POST"):
+            self.assertEqual(self.run_as("ada", "session_post_update", session, "Hello")["status"], "posted")
+        self.assertEqual(len(self.github.comments), 1)
+        with self.failing(dropped, 99, "GET"):
+            self.assertDenied(self.run_as("ben", "session_get", session), "github_unavailable")
+        self.assertEqual(self.tried, 3)
+
+    def test_a_lost_answer_repeats_reads_but_never_writes(self) -> None:
+        session = self.start()
+        with self.failing(TimeoutError(), 1, "GET"):
+            self.assertEqual(self.run_as("ben", "session_get", session)["status"], "ok")
+        with self.failing(TimeoutError(), 1, "POST"):
+            result = self.run_as("ada", "session_post_update", session, "Hello")
+        self.assertDenied(result, "github_unavailable")
+        self.assertIn("check before trying again", result["detail"])
+        self.assertEqual(self.tried, 1)
 
 
 class CloseTest(WorkSessionCase):

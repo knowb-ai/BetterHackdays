@@ -6,7 +6,7 @@ weight = 55
 A work session lets people on different computers share tasks and updates through a GitHub repository they can all write to. Everyone uses their own agent and their own GitHub account, and there is no other service to run.
 
 {% alert(title="Early version.") %}
-It is tested against a stand-in for GitHub, not yet with two real accounts. Try it in a private test repository first.
+It works on GitHub with one real account, but has not been tried with two yet. Try it in a private test repository first.
 {% end %}
 
 <ol class="steps">

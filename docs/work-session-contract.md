@@ -1,9 +1,9 @@
 # Work Session Contract
 
 **Status:** Built as the first part of
-[#21](https://github.com/knowb-ai/BetterHackdays/issues/21). Tested against a local
-stand-in for GitHub's API, not yet with two real accounts. This page describes what
-is built. The wider target is in
+[#21](https://github.com/knowb-ai/BetterHackdays/issues/21). Tested on GitHub with
+one real account, and with several people only against a local stand-in for GitHub's
+API. This page describes what is built. The wider target is in
 [Work Session and Hack Day Architecture](./hack-day-session-architecture.md).
 
 A work session lets people on different computers share work through a GitHub
@@ -104,6 +104,9 @@ and checking never wakes or runs another agent.
 A refused call returns `status: denied` with a `reason` and a `detail` that says
 what to do next. Text that looks like a token or private key is refused before
 anything is sent.
+
+Connections that drop are tried again, up to three times. A change is not sent
+twice if GitHub may already have received it.
 
 ## Token
 

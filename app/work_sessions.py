@@ -9,6 +9,7 @@ involved. The contract is in `docs/work-session-contract.md`.
 from __future__ import annotations
 
 import functools
+import http.client
 import json
 import os
 import re
@@ -27,6 +28,8 @@ MAX_TEXT = 10_000
 PAGE_SIZE = 100
 MAX_PAGES = 10
 MAX_INBOX = 50
+ATTEMPTS = 3
+TIMEOUT_SECONDS = 10
 TITLE_PREFIX = "Work session: "
 MESSAGE_KINDS = ("joined", "update", "task_update", "closed")
 TASK_LABELS = {"in_progress": "status: in progress", "blocked": "status: blocked"}
@@ -101,18 +104,29 @@ def _github(method: str, path: str, payload: Optional[dict[str, Any]] = None, **
             "User-Agent": "BetterHackdays",
         },
     )
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            body = response.read().decode("utf-8")
-        return json.loads(body) if body else {}
-    except urllib.error.HTTPError as exc:
-        with exc:
-            raise _http_denied(exc) from None
-    except (urllib.error.URLError, TimeoutError, ValueError):
-        detail = "GitHub could not be reached or sent an unreadable answer."
-        if method != "GET":
-            detail += " The change may still have been made, so check on GitHub before trying again."
-        raise SessionDenied("github_unavailable", detail) from None
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                body = response.read().decode("utf-8")
+            return json.loads(body) if body else {}
+        except urllib.error.HTTPError as exc:
+            with exc:
+                if method != "GET" or exc.code < 500 or attempt == ATTEMPTS:
+                    raise _http_denied(exc) from None
+        except urllib.error.URLError:
+            # urllib raises this only while connecting or sending, before GitHub
+            # has a complete request, so trying again cannot repeat a change.
+            if attempt == ATTEMPTS:
+                raise SessionDenied("github_unavailable", "GitHub could not be reached.") from None
+        except (OSError, http.client.HTTPException, ValueError):
+            if method != "GET":
+                raise SessionDenied(
+                    "github_unavailable",
+                    "GitHub's answer was lost. The change may have been made, so check before trying again.",
+                ) from None
+            if attempt == ATTEMPTS:
+                raise SessionDenied("github_unavailable", "GitHub's answer could not be read.") from None
+    raise AssertionError("unreachable")
 
 
 def _http_denied(exc: urllib.error.HTTPError) -> SessionDenied:
@@ -753,8 +767,17 @@ def _update_task(session: str, number: int, status: str, note: str) -> dict[str,
     elif status == "todo" and any(_same(login, loaded.me) for login in before["assigned_to"]):
         # Putting a task back lets someone else take it.
         _github("DELETE", f"{path}/assignees", {"assignees": [loaded.me]})
-    _set_status(path, issue, status)
-    after = _task(_github("GET", path))
+    try:
+        _set_status(path, issue, status)
+        after = _task(_github("GET", path))
+    except SessionDenied as exc:
+        return {
+            "status": "partly_done",
+            "detail": "The task may have changed only in part, and the others were not told. "
+            f"Repeat the same call with a note to finish it. {exc.detail}",
+            "session": loaded.ref,
+            "task": before,
+        }
     if after == before and not text:
         return {"status": "unchanged", "session": loaded.ref, "task": after}
     body = f"Status: {status.replace('_', ' ')}" + (f"\n\n{text}" if text else "")

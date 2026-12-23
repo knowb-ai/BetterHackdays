@@ -52,6 +52,9 @@ The repo is currently centered on the BetterHackdays matchmaking backend, with a
 
 - `README.md` describes the matchmaking backend and RFP connector surfaces.
 - `app/` contains the FastAPI service, matchmaking engine, and KnowB RFP and contributor connector (`app/rfp_connector.py`).
+- `app/work_sessions.py` contains the GitHub-backed work-session tools. Their
+  contract is `docs/work-session-contract.md`, and `tests/fake_github.py` is the
+  local stand-in their tests use.
 - `client/` contains the terminal-side client.
 - `site/` is the public connector manual, a Zola site published to the GitHub
   Pages domain https://hack.knowb.run by `.github/workflows/pages.yml`. Its

@@ -1,8 +1,9 @@
 # MVP Scope
 
-**Status:** Target scope for the HotMem-backed collaboration pivot. The
-session, GitHub Project, memory digest, repository practice, and unblock tools
-are not implemented yet.
+**Status:** Target scope for the HotMem-backed collaboration pivot. Sessions,
+tasks and the inbox work through an existing GitHub repository, as described in
+the [Work Session Contract](./work-session-contract.md). The GitHub Project,
+memory digest, repository practice, and unblock tools are not implemented yet.
 
 ## First collaboration slice
 

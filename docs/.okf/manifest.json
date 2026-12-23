@@ -15,7 +15,7 @@
       "title": "BetterHackdays Docs",
       "source_path": "docs/README.md",
       "okf_path": "docs/.okf/README.okf.json",
-      "sha256": "783e602542d02ca4ab9e7f5037770e805486ecf79cd6d92dbbe42f34839ab4b1"
+      "sha256": "0293fd1032c97e80bfb5a6527df90c8c988b3d886ac95d035305afd3a059fb0d"
     },
     {
       "id": "betterhackdays.docs.development",
@@ -71,14 +71,14 @@
       "title": "MCP Server",
       "source_path": "docs/mcp-server.md",
       "okf_path": "docs/.okf/mcp-server.okf.json",
-      "sha256": "eba32ef52e064bab6d640fc4bcc6276a797ade1ce9cb70833e1c750f72934bfb"
+      "sha256": "4d4ee61cf202dd532d72812b8154500cc0f1ad6921540b5c00f4400663345186"
     },
     {
       "id": "betterhackdays.docs.mvp-scope",
       "title": "MVP Scope",
       "source_path": "docs/mvp-scope.md",
       "okf_path": "docs/.okf/mvp-scope.okf.json",
-      "sha256": "9e9141dd395695435890ff6dfdf80e5c25f1e840e92a2801a079965414cc0148"
+      "sha256": "f0e87b60eff264e53aed9538b57adb2b7b0c95d68f3cf6f887fcd10133006ead"
     },
     {
       "id": "betterhackdays.docs.one-user-validation",
@@ -134,7 +134,7 @@
       "title": "Work Session Contract",
       "source_path": "docs/work-session-contract.md",
       "okf_path": "docs/.okf/work-session-contract.okf.json",
-      "sha256": "81b29ebcc55ec0674f5b44219e340fcacefae098ee979daee42667f4a3ec2094"
+      "sha256": "3598337366850af01e04be43b6421e76a9613fc2b4986dda3b4664fe6a5da5e4"
     }
   ]
 }

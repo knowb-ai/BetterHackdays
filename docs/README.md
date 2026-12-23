@@ -24,9 +24,9 @@ BetterHackdays.
   prepare work.
 - Treat session creation and shared memory operations as explicit MCP actions.
 
-The collaboration pivot is accepted direction, not current implementation. The
-running MCP server still exposes the existing Hack Day matchmaking and planning
-tools.
+Most of the collaboration pivot is accepted direction, not current implementation.
+What works today is in the [Work Session Contract](./work-session-contract.md):
+sessions, tasks and an inbox through an existing GitHub repository.
 
 ## Docs
 

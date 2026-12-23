@@ -1,7 +1,9 @@
 # Work Session Contract
 
-**Status:** In progress for [#21](https://github.com/knowb-ai/BetterHackdays/issues/21).
-This page describes what is built. The wider target is in
+**Status:** Built as the first part of
+[#21](https://github.com/knowb-ai/BetterHackdays/issues/21). Tested against a local
+stand-in for GitHub's API, not yet with two real accounts. This page describes what
+is built. The wider target is in
 [Work Session and Hack Day Architecture](./hack-day-session-architecture.md).
 
 A work session lets people on different computers share work through a GitHub
@@ -105,6 +107,19 @@ anything is sent.
 
 ## Token
 
-`GITHUB_TOKEN` needs read access to repository metadata, and read and write access
-to issues, for the chosen repository only. Set `GITHUB_API_URL` only for a GitHub
-Enterprise server.
+Each person sets `GITHUB_TOKEN` to a token for their own account. Which kind works
+depends on the repository, because of
+[GitHub's token limits](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens):
+
+| You are | Token |
+| --- | --- |
+| The repository's owner, or a member of the organization that owns it | Fine-grained, for that repository only, with read and write access to issues |
+| A guest on someone else's personal or organization repository | Classic, with the `repo` scope. It can reach every repository you can, so prefer an organization repository where everyone is a member |
+
+Set `GITHUB_API_URL` only for a GitHub Enterprise server.
+
+## Not built yet
+
+These parts of #21 are still open: creating repositories, the Project board,
+dependency links between tasks, invitations, session expiry, HotMem sharing,
+digests, repository practices and local network discovery.

@@ -110,13 +110,14 @@ class TwoPersonSessionTest(unittest.TestCase):
 
         self.drive(story)
 
-    def test_both_people_see_the_same_task(self) -> None:
+    def test_full_walkthrough_from_start_to_close(self) -> None:
         async def story() -> None:
             async with self.server_for("ada") as ada, self.server_for("ben") as ben:
                 created = await ada(
                     "session_create", repository=REPO, purpose="Ship the demo", participants=["ben"], confirmed=True
                 )
                 session = created["session"]
+                await ben("session_join", session=session)
                 task = (await ada("task_create", session=session, title="Book the stage"))["task"]["number"]
 
                 await ben("task_update", session=session, task=task, status="in_progress")
@@ -128,7 +129,12 @@ class TwoPersonSessionTest(unittest.TestCase):
                 self.assertEqual(hers, his)
                 self.assertEqual((hers["tasks"][0]["status"], hers["tasks"][0]["assigned_to"]), ("done", ["ben"]))
                 news = [item["text"] for item in (await ada("session_inbox", session=session))["items"]]
-                self.assertEqual(news, ["Status: in progress", "Status: done\n\nConfirmed"])
+                self.assertEqual(news, ["Joined the session.", "Status: in progress", "Status: done\n\nConfirmed"])
+
+                closed = await ada("session_close", session=session)
+                self.assertEqual((closed["status"], closed["unfinished_tasks"]), ("closed", []))
+                late = await ben("session_post_update", session=session, message="One more thing")
+                self.assertEqual(late["reason"], "session_closed")
 
         self.drive(story)
 

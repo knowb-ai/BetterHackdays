@@ -3,7 +3,7 @@ title = "Quickstart"
 weight = 20
 +++
 
-You need Python 3.12, Git, and an MCP-capable agent such as Claude Code. Reading RFPs needs no account. Submitting a request needs a GitHub token for *your own* account, because the token is how the connector knows who you are.
+You need Python 3.11 or newer, Git, and an MCP-capable agent such as Claude Code. Check with `python3 --version`: the Python that comes with macOS is too old. If yours is, install a newer one and use its command, such as `python3.12`, in the first step. Reading RFPs needs no account. Submitting a request needs a GitHub token for *your own* account, because the token is how the connector knows who you are.
 
 <ol class="steps">
 

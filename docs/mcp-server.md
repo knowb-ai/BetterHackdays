@@ -17,7 +17,7 @@ implemented.
 .venv/bin/python -m app.mcp_server
 ```
 
-The current module creates a `FastMCP` server named
+The current module creates an `MCPServer` (version 2 of the `mcp` package) named
 `betterhackdays-hack-day`. REST routes and MCP tools share `app.mcp_tools`.
 Run behavior and environment requirements are described in
 [Development](./development.md).

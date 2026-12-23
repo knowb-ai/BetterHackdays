@@ -69,15 +69,16 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
 }
 
 
-def _load_fastmcp() -> type[Any]:
+def _load_mcp_server_class() -> type[Any]:
     try:
-        from mcp.server.fastmcp import FastMCP
+        from mcp.server.mcpserver import MCPServer
     except ImportError as exc:
         raise RuntimeError(
-            "The BetterHackdays MCP server requires the `mcp` package. "
-            "Install dependencies with `.venv/bin/pip install -r requirements.txt`."
+            "The BetterHackdays MCP server requires version 2 of the `mcp` package. "
+            "Install or update dependencies with "
+            "`.venv/bin/pip install -r requirements.txt`."
         ) from exc
-    return FastMCP
+    return MCPServer
 
 
 def _register_tool(server: Any, name: str, func: Callable[..., Any]) -> None:
@@ -86,10 +87,10 @@ def _register_tool(server: Any, name: str, func: Callable[..., Any]) -> None:
     tool_decorator(func)
 
 
-def create_server(fastmcp_cls: Optional[type[Any]] = None) -> Any:
+def create_server(server_cls: Optional[type[Any]] = None) -> Any:
     """Create and populate the MCP server without starting transport."""
     init_db()
-    cls = fastmcp_cls or _load_fastmcp()
+    cls = server_cls or _load_mcp_server_class()
     server = cls(SERVER_NAME)
     for name, func in mcp_tools.MCP_TOOLS.items():
         _register_tool(server, name, func)

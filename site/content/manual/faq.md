@@ -26,7 +26,7 @@ It has one home, Cloud Builder Stack, so it never drifts. The connector reads it
 {% end %}
 
 {% faq(q="Can I host my own connector?") %}
-Yes. It is a FastAPI app and a FastMCP server. Run it locally as shown in the quickstart, or anywhere Python runs. Requests still go to KnowB maintainers for review.
+Yes. It is a FastAPI app and an MCP server. Run it locally as shown in the quickstart, or anywhere Python runs. Requests still go to KnowB maintainers for review.
 {% end %}
 
 </div>

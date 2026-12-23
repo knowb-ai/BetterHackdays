@@ -1,14 +1,13 @@
 """MCP-friendly function abstraction layer.
 
-These plain Python functions are the single integration point for any MCP
-server we build later. They always return plain dicts/lists (no Pydantic
+These plain Python functions are the single integration point for the MCP
+server. They always return plain dicts/lists (no Pydantic
 models, no FastAPI objects) so they can be wrapped by any tool protocol.
 
 The FastAPI routes in `app/main.py` call these same functions, so the REST
 and MCP surfaces never drift.
 
-A future work package can register these as actual MCP tools by adding an
-`mcp.server.fastmcp.FastMCP` wrapper that points at these functions.
+`app/mcp_server.py` registers the functions in `MCP_TOOLS` as MCP tools.
 """
 
 from __future__ import annotations
@@ -569,7 +568,7 @@ def grant_repository_access_mcp(
     )
 
 
-# Registry for a future MCP server to enumerate and register these as tools.
+# Registry that `app/mcp_server.py` enumerates and registers as tools.
 MCP_TOOLS = {
     "connect_harness": connect_harness,
     "update_profile": update_profile,

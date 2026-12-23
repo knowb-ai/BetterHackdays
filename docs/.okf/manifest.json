@@ -15,7 +15,7 @@
       "title": "BetterHackdays Docs",
       "source_path": "docs/README.md",
       "okf_path": "docs/.okf/README.okf.json",
-      "sha256": "e890c828dfe33a186b9d7e5c95988eb1fe4e93da95dd2f1554307b9a2f1c591d"
+      "sha256": "783e602542d02ca4ab9e7f5037770e805486ecf79cd6d92dbbe42f34839ab4b1"
     },
     {
       "id": "betterhackdays.docs.development",
@@ -128,6 +128,13 @@
       "source_path": "docs/team-formation-and-collaboration-rfc.md",
       "okf_path": "docs/.okf/team-formation-and-collaboration-rfc.okf.json",
       "sha256": "9042d53e9aad67cca4ff5bca11664119e4b5180812ad4885aa8f92a3f7c3736c"
+    },
+    {
+      "id": "betterhackdays.docs.work-session-contract",
+      "title": "Work Session Contract",
+      "source_path": "docs/work-session-contract.md",
+      "okf_path": "docs/.okf/work-session-contract.okf.json",
+      "sha256": "6dca07f2ddf5775ee80dab3c552c63c06bbea3e640b674850abfcbf01bf5a5b7"
     }
   ]
 }

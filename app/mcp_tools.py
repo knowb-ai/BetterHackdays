@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from . import event_ingest, matchmaking, planner, rfp_connector, slug_resolution
+from . import event_ingest, matchmaking, planner, rfp_connector, slug_resolution, work_sessions
 from .db import _dumps, _loads, _row_to_dict, get_conn
 
 
@@ -599,4 +599,5 @@ MCP_TOOLS = {
     "list_contributor_requests": list_contributor_requests_mcp,
     "authorize_github_mutation": authorize_github_mutation_mcp,
     "grant_repository_access": grant_repository_access_mcp,
+    **work_sessions.SESSION_TOOLS,
 }

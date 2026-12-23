@@ -66,6 +66,9 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "list_contributor_requests": "List private contributor requests for the verified requester or a verified BetterHackdays maintainer/admin.",
     "authorize_github_mutation": "Verify authenticated human identity, exact repository permission, and Kenobi scope before any GitHub write.",
     "grant_repository_access": "Separate owner-only, explicitly confirmed repository access grant scoped to an allowlisted repository.",
+    "session_create": "Create a work session in an existing GitHub repository. Shows a preview first and writes only when confirmed is true.",
+    "session_get": "Read a work session: its purpose, state, people and who has joined.",
+    "session_join": "Join a work session you are named in, using your own GitHub account.",
 }
 
 

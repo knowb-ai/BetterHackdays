@@ -75,6 +75,9 @@ class McpServerTest(unittest.TestCase):
                 "list_contributor_requests",
                 "authorize_github_mutation",
                 "grant_repository_access",
+                "session_create",
+                "session_get",
+                "session_join",
             },
         )
         self.assertIn("Hack Day", server.tools["resolve_slug"]["description"])

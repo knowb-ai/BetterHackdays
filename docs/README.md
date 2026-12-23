@@ -32,6 +32,7 @@ tools.
 
 - [Product Vision](./product-vision.md)
 - [Work Session and Hack Day Architecture](./hack-day-session-architecture.md)
+- [Work Session Contract](./work-session-contract.md)
 - [HotMem Work OS MCP Decision](./design-decision-hotmem-work-os.md)
 - [MCP Server](./mcp-server.md)
 - [MVP Scope](./mvp-scope.md)

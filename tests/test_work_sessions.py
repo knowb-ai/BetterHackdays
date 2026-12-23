@@ -253,5 +253,130 @@ class InboxTest(WorkSessionCase):
         self.assertEqual(len(self.github.writes()), before)
 
 
+class TaskTest(WorkSessionCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.session = self.start("ben", "cleo")
+
+    def add(self, title: str = "Book the stage", **kwargs: Any) -> int:
+        created = self.run_as("ada", "task_create", self.session, title, **kwargs)
+        self.assertEqual(created["status"], "created", created)
+        return created["task"]["number"]
+
+    def update(self, login: str, task: int, status: str, note: str = "") -> dict[str, Any]:
+        return self.run_as(login, "task_update", self.session, task, status, note)
+
+    def only_task(self) -> dict[str, Any]:
+        tasks = self.run_as("ada", "task_list", self.session)["tasks"]
+        self.assertEqual(len(tasks), 1)
+        return tasks[0]
+
+    def test_a_task_moves_through_its_states(self) -> None:
+        task = self.add()
+        self.assertEqual((self.only_task()["status"], self.only_task()["assigned_to"]), ("todo", []))
+
+        self.assertEqual(self.update("ben", task, "in_progress")["status"], "updated")
+        self.assertEqual((self.only_task()["status"], self.only_task()["assigned_to"]), ("in_progress", ["ben"]))
+
+        self.assertDenied(self.update("ben", task, "blocked"), "invalid_input")
+        self.update("ben", task, "blocked", "Waiting for the venue")
+        self.assertEqual(self.only_task()["status"], "blocked")
+        self.assertEqual(len(self.github.issues[REPO][task]["labels"]), 1)
+
+        self.run_as("ben", "task_complete", self.session, task, "Confirmed by phone")
+        self.assertEqual((self.only_task()["status"], self.github.issues[REPO][task]["labels"]), ("done", []))
+        self.assertEqual(self.github.issues[REPO][task]["state"], "closed")
+
+        self.update("ada", task, "todo", "The venue cancelled")
+        self.assertEqual((self.only_task()["status"], self.github.issues[REPO][task]["state"]), ("todo", "open"))
+
+    def test_a_started_task_cannot_be_taken_until_it_is_put_back(self) -> None:
+        task = self.add()
+        self.update("ben", task, "in_progress")
+        before = len(self.github.writes())
+
+        refused = self.update("cleo", task, "in_progress")
+        self.assertDenied(refused, "assigned_to_someone_else")
+        self.assertEqual(refused["assigned_to"], ["ben"])
+        self.assertEqual(len(self.github.writes()), before)
+
+        self.update("ben", task, "todo")
+        self.assertEqual(self.update("cleo", task, "in_progress")["task"]["assigned_to"], ["cleo"])
+
+    def test_the_second_of_two_simultaneous_claims_backs_out(self) -> None:
+        task = self.add()
+        stale = dict(self.github.issues[REPO][task], assignees=[])
+        self.update("ben", task, "in_progress")
+        with mock.patch.object(work_sessions, "_find_task", return_value=stale):
+            self.assertDenied(self.update("cleo", task, "in_progress"), "assigned_to_someone_else")
+        self.assertEqual(self.only_task()["assigned_to"], ["ben"])
+
+    def test_assigning_needs_a_member_with_access(self) -> None:
+        assigned = self.run_as("ada", "task_create", self.session, "A", "", "ben")
+        self.assertEqual(assigned["task"]["assigned_to"], ["ben"])
+        self.assertDenied(self.run_as("ada", "task_create", self.session, "B", "", "dana"), "not_a_participant")
+        self.github.repositories[REPO]["access"]["cleo"] = "read"
+        self.assertDenied(self.run_as("ada", "task_create", self.session, "C", "", "cleo"), "assignee_needs_access")
+        self.assertEqual(len(self.run_as("ada", "task_list", self.session)["tasks"]), 1)
+
+    def test_only_tasks_of_this_session_can_change(self) -> None:
+        other = self.github.add_issue(REPO, "ada", "Unrelated bug")["number"]
+        for result in (
+            self.update("ben", other, "done"),
+            self.run_as("ben", "session_post_update", self.session, "Hello", task=other),
+        ):
+            self.assertDenied(result, "not_a_task")
+        self.assertDenied(self.update("ben", self.add(), "finished"), "invalid_input")
+        self.assertEqual(self.github.issues[REPO][other]["state"], "open")
+
+    def test_repeating_a_status_writes_nothing(self) -> None:
+        task = self.add()
+        self.update("ben", task, "in_progress")
+        before = len(self.github.writes())
+        self.assertEqual(self.update("ben", task, "in_progress")["status"], "unchanged")
+        self.assertEqual(len(self.github.writes()), before)
+
+    def test_task_news_reaches_the_inbox_once(self) -> None:
+        task = self.add(details="Room for forty")
+        self.update("ben", task, "in_progress", "On it")
+        self.run_as("ben", "session_post_update", self.session, "They want a deposit", task=task)
+
+        inbox = self.run_as("cleo", "session_inbox", self.session)
+        self.assertEqual(
+            [(i["kind"], i["from"], i["task"], i["text"]) for i in inbox["items"]],
+            [
+                ("task_created", "ada", task, "Room for forty"),
+                ("task_update", "ben", task, "Status: in progress\n\nOn it"),
+                ("update", "ben", task, "They want a deposit"),
+            ],
+        )
+        after = self.run_as("cleo", "session_inbox", self.session, acknowledge=inbox["cursor"])
+        self.assertEqual(after["items"], [])
+        # Ada created the task herself, so it is not news to her.
+        kinds = [i["kind"] for i in self.run_as("ada", "session_inbox", self.session)["items"]]
+        self.assertEqual(kinds, ["task_update", "update"])
+
+    def test_a_half_finished_write_is_reported(self) -> None:
+        real = work_sessions._github
+
+        def fail_on(ending: str) -> Any:
+            def call(method: str, path: str, payload: Any = None, **query: Any) -> Any:
+                if method == "POST" and path.endswith(ending):
+                    raise work_sessions.SessionDenied("github_unavailable", "GitHub could not be reached.")
+                return real(method, path, payload, **query)
+
+            return mock.patch.object(work_sessions, "_github", call)
+
+        with fail_on("/sub_issues"):
+            created = self.run_as("ada", "task_create", self.session, "Orphan")
+        self.assertEqual(created["status"], "partly_done")
+        self.assertIn("instead of creating it again", created["detail"])
+
+        task = self.add()
+        with fail_on("/comments"):
+            updated = self.update("ben", task, "in_progress")
+        self.assertEqual((updated["status"], updated["task"]["status"]), ("partly_done", "in_progress"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -69,8 +69,12 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "session_create": "Create a work session in an existing GitHub repository. Shows a preview first and writes only when confirmed is true.",
     "session_get": "Read a work session: its purpose, state, people and who has joined.",
     "session_join": "Join a work session you are named in, using your own GitHub account.",
-    "session_post_update": "Post an update to everyone in a work session.",
+    "session_post_update": "Post an update to a work session, or to one of its tasks.",
     "session_inbox": "Read what others in a work session wrote. Items repeat until you pass the returned cursor as acknowledge.",
+    "task_create": "Add a task to a work session as a GitHub issue, optionally assigned to someone in it.",
+    "task_list": "List a work session's tasks with their status and who has them.",
+    "task_update": "Set a task to todo, in_progress, blocked or done. Starting a task assigns it to you, unless someone else has it.",
+    "task_complete": "Mark a task done and close its GitHub issue.",
 }
 
 

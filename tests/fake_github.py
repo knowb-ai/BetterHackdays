@@ -82,6 +82,7 @@ class FakeGitHub:
             "labels": [],
             "assignees": [{"login": name} for name in assignees],
             "html_url": f"https://github.com/{repo}/issues/{number}",
+            "repository_url": f"{self.url}/repos/{repo}",
             "created_at": now,
             "updated_at": now,
             "_children": [],
@@ -163,6 +164,32 @@ class FakeGitHub:
             return self._page(
                 [c for c in self.comments if c["_repo"] == repo and c["_number"] == issue["number"]], query
             )
+        if rest == "/sub_issues":
+            if method == "POST":
+                child = next((i for i in self.issues[repo].values() if i["id"] == sent["sub_issue_id"]), None)
+                if child is None:
+                    raise _Refuse(404)
+                issue["_children"].append(child)
+                return issue
+            return self._page(issue["_children"], query)
+        issue["updated_at"] = self._tick()
+        if rest == "" and method == "PATCH":
+            issue.update(sent)
+            return issue
+        if rest == "/labels" and method == "POST":
+            issue["labels"] += [{"name": name} for name in sent["labels"]]
+            return issue["labels"]
+        if rest.startswith("/labels/") and method == "DELETE":
+            name = rest.removeprefix("/labels/")
+            if name not in [label["name"] for label in issue["labels"]]:
+                raise _Refuse(404)
+            issue["labels"] = [label for label in issue["labels"] if label["name"] != name]
+            return issue["labels"]
+        if rest == "/assignees":
+            names = sent["assignees"]
+            kept = [person for person in issue["assignees"] if person["login"] not in names]
+            issue["assignees"] = kept + ([{"login": name} for name in names] if method == "POST" else [])
+            return issue
         raise _Refuse(404)
 
     @staticmethod

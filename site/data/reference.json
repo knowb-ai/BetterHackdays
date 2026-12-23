@@ -1,6 +1,6 @@
 {
   "server": "betterhackdays-hack-day",
-  "tool_count": 34,
+  "tool_count": 38,
   "tool_groups": [
     {
       "key": "explore",
@@ -392,7 +392,7 @@
         },
         {
           "name": "session_post_update",
-          "description": "Post an update to everyone in a work session.",
+          "description": "Post an update to a work session, or to one of its tasks.",
           "badge": "Writes to GitHub",
           "params": [
             {
@@ -404,6 +404,11 @@
               "name": "message",
               "type": "str",
               "default": ""
+            },
+            {
+              "name": "task",
+              "type": "Optional[int]",
+              "default": "None"
             }
           ]
         },
@@ -426,6 +431,94 @@
               "name": "include_own",
               "type": "bool",
               "default": "False"
+            }
+          ]
+        },
+        {
+          "name": "task_create",
+          "description": "Add a task to a work session as a GitHub issue, optionally assigned to someone in it.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "title",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "details",
+              "type": "str",
+              "default": "''"
+            },
+            {
+              "name": "assignee",
+              "type": "Optional[str]",
+              "default": "None"
+            }
+          ]
+        },
+        {
+          "name": "task_list",
+          "description": "List a work session's tasks with their status and who has them.",
+          "badge": "",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "task_update",
+          "description": "Set a task to todo, in_progress, blocked or done. Starting a task assigns it to you, unless someone else has it.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "task",
+              "type": "int",
+              "default": ""
+            },
+            {
+              "name": "status",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "note",
+              "type": "str",
+              "default": "''"
+            }
+          ]
+        },
+        {
+          "name": "task_complete",
+          "description": "Mark a task done and close its GitHub issue.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "task",
+              "type": "int",
+              "default": ""
+            },
+            {
+              "name": "note",
+              "type": "str",
+              "default": "''"
             }
           ]
         }

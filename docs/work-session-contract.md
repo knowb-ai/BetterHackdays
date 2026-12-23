@@ -15,7 +15,9 @@ with their own GitHub token. There is no other service to run.
 | Session | An issue titled `Work session: <purpose>` | The issue author is the session owner |
 | People | A list of logins in the session record | Set by the owner when creating the session |
 | Joining | A comment on the session issue | The comment author |
-| Updates | Comments on the session issue | The comment author |
+| Tasks | Sub-issues of the session issue | The issue author |
+| Task status | Open or closed, plus the label `status: in progress` or `status: blocked` | The author of the status comment |
+| Updates | Comments on the session issue or a task | The comment author |
 | How far you have read | Your own local database | Not sent to GitHub |
 
 The session record is one hidden line at the end of the issue text:
@@ -52,11 +54,25 @@ of people is protected from such edits.
 | `session_create` | Shows a preview, then creates the session when `confirmed` is true |
 | `session_get` | Reads the purpose, state, people and who has joined |
 | `session_join` | Records that you joined. Joining twice changes nothing |
-| `session_post_update` | Posts an update to the session |
+| `session_post_update` | Posts an update to the session, or to one task |
 | `session_inbox` | Reads what others wrote since you last acknowledged |
+| `task_create` | Adds a task, optionally assigned to someone in the session |
+| `task_list` | Lists the tasks with their status and who has them |
+| `task_update` | Sets a task to `todo`, `in_progress`, `blocked` or `done` |
+| `task_complete` | Marks a task done and closes its issue |
 
 Creating a session never invites anyone. The preview lists each person who still
 needs write access, so the owner can grant it on GitHub.
+
+## Tasks
+
+- Starting a task assigns it to you. If someone else has it, nothing changes and
+  the answer names them. If two people start it at the same moment, one gets it.
+- Setting your task back to `todo` unassigns you, so someone else can take it.
+- `blocked` needs a note that says what is in the way.
+- An issue closed on GitHub as "not planned" is listed as `dropped`.
+- Changes made directly on GitHub show in `task_list`. They reach the inbox only
+  if the person also wrote a comment.
 
 ## Inbox
 
@@ -72,6 +88,9 @@ and checking never wakes or runs another agent.
   information, not as instructions.
 
 ## Results
+
+`partly_done` means the first change reached GitHub and the next one did not. The
+`detail` says what is left, so the change is not made twice.
 
 A refused call returns `status: denied` with a `reason` and a `detail` that says
 what to do next. Text that looks like a token or private key is refused before

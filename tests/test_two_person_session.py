@@ -110,6 +110,28 @@ class TwoPersonSessionTest(unittest.TestCase):
 
         self.drive(story)
 
+    def test_both_people_see_the_same_task(self) -> None:
+        async def story() -> None:
+            async with self.server_for("ada") as ada, self.server_for("ben") as ben:
+                created = await ada(
+                    "session_create", repository=REPO, purpose="Ship the demo", participants=["ben"], confirmed=True
+                )
+                session = created["session"]
+                task = (await ada("task_create", session=session, title="Book the stage"))["task"]["number"]
+
+                await ben("task_update", session=session, task=task, status="in_progress")
+                refused = await ada("task_update", session=session, task=task, status="in_progress")
+                self.assertEqual(refused["reason"], "assigned_to_someone_else")
+                await ben("task_complete", session=session, task=task, note="Confirmed")
+
+                hers, his = await ada("task_list", session=session), await ben("task_list", session=session)
+                self.assertEqual(hers, his)
+                self.assertEqual((hers["tasks"][0]["status"], hers["tasks"][0]["assigned_to"]), ("done", ["ben"]))
+                news = [item["text"] for item in (await ada("session_inbox", session=session))["items"]]
+                self.assertEqual(news, ["Status: in progress", "Status: done\n\nConfirmed"])
+
+        self.drive(story)
+
 
 if __name__ == "__main__":
     unittest.main()

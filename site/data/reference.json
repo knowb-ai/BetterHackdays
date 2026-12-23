@@ -1,6 +1,6 @@
 {
   "server": "betterhackdays-hack-day",
-  "tool_count": 29,
+  "tool_count": 39,
   "tool_groups": [
     {
       "key": "explore",
@@ -325,6 +325,217 @@
               "name": "confirmed",
               "type": "bool",
               "default": "False"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "sessions",
+      "title": "Work sessions",
+      "tools": [
+        {
+          "name": "session_create",
+          "description": "Create a work session in an existing GitHub repository. Shows a preview first and writes only when confirmed is true.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "repository",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "purpose",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "participants",
+              "type": "list[str]",
+              "default": ""
+            },
+            {
+              "name": "confirmed",
+              "type": "bool",
+              "default": "False"
+            },
+            {
+              "name": "allow_public",
+              "type": "bool",
+              "default": "False"
+            }
+          ]
+        },
+        {
+          "name": "session_get",
+          "description": "Read a work session: its purpose, state, people and who has joined.",
+          "badge": "",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "session_join",
+          "description": "Join a work session you are named in, using your own GitHub account.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "session_close",
+          "description": "Close a work session you own. Its history stays readable and open tasks stay open.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "summary",
+              "type": "str",
+              "default": "''"
+            }
+          ]
+        },
+        {
+          "name": "session_post_update",
+          "description": "Post an update to a work session, or to one of its tasks.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "message",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "task",
+              "type": "Optional[int]",
+              "default": "None"
+            }
+          ]
+        },
+        {
+          "name": "session_inbox",
+          "description": "Read what others in a work session wrote. Items repeat until you pass the returned cursor as acknowledge.",
+          "badge": "",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "acknowledge",
+              "type": "Optional[str]",
+              "default": "None"
+            },
+            {
+              "name": "include_own",
+              "type": "bool",
+              "default": "False"
+            }
+          ]
+        },
+        {
+          "name": "task_create",
+          "description": "Add a task to a work session as a GitHub issue, optionally assigned to someone in it.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "title",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "details",
+              "type": "str",
+              "default": "''"
+            },
+            {
+              "name": "assignee",
+              "type": "Optional[str]",
+              "default": "None"
+            }
+          ]
+        },
+        {
+          "name": "task_list",
+          "description": "List a work session's tasks with their status and who has them.",
+          "badge": "",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "task_update",
+          "description": "Set a task to todo, in_progress, blocked or done. Starting a task assigns it to you, unless someone else has it.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "task",
+              "type": "int",
+              "default": ""
+            },
+            {
+              "name": "status",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "note",
+              "type": "str",
+              "default": "''"
+            }
+          ]
+        },
+        {
+          "name": "task_complete",
+          "description": "Mark a task done and close its GitHub issue.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "task",
+              "type": "int",
+              "default": ""
+            },
+            {
+              "name": "note",
+              "type": "str",
+              "default": "''"
             }
           ]
         }

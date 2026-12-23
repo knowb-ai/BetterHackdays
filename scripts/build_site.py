@@ -70,6 +70,22 @@ TOOL_GROUPS: list[tuple[str, str, list[str]]] = [
         ["authorize_github_mutation", "grant_repository_access"],
     ),
     (
+        "sessions",
+        "Work sessions",
+        [
+            "session_create",
+            "session_get",
+            "session_join",
+            "session_close",
+            "session_post_update",
+            "session_inbox",
+            "task_create",
+            "task_list",
+            "task_update",
+            "task_complete",
+        ],
+    ),
+    (
         "hackday",
         "Hack Day room",
         [
@@ -98,6 +114,13 @@ WRITE_TOOLS = {
     "list_contributor_requests": "Verified identity",
     "authorize_github_mutation": "Verified identity",
     "grant_repository_access": "Preview only",
+    "session_create": "Writes to GitHub",
+    "session_join": "Writes to GitHub",
+    "session_close": "Writes to GitHub",
+    "session_post_update": "Writes to GitHub",
+    "task_create": "Writes to GitHub",
+    "task_update": "Writes to GitHub",
+    "task_complete": "Writes to GitHub",
 }
 
 REQUEST_TYPE_DETAILS: dict[str, tuple[str, str]] = {

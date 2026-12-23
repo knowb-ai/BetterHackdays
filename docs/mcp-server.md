@@ -6,10 +6,11 @@ BetterHackdays MCP is the local bridge between a coworker's agent, its local
 HotMem instance, session policy, and shared GitHub work. It creates and manages
 sessions, tasks, dependencies, updates, and explicit memory sharing.
 
-The current server still exposes the Hack Day matchmaking and planning tool
-layer. Work-session creation, GitHub task coordination, HotMem sharing policy,
-peer discovery, and message relay are the accepted direction and are not yet
-implemented.
+The current server exposes the Hack Day matchmaking and planning tools, the RFP
+connector, and the first work-session tools: sessions, tasks and an inbox through
+an existing GitHub repository. The [Work Session Contract](./work-session-contract.md)
+describes those. The Project board, invitations, HotMem sharing and peer discovery
+are the accepted direction and are not yet implemented.
 
 ## Current entry point
 
@@ -53,13 +54,24 @@ Run behavior and environment requirements are described in
 - `list_contributor_requests`
 - `authorize_github_mutation`
 - `grant_repository_access`
+- `session_create`
+- `session_get`
+- `session_join`
+- `session_close`
+- `session_post_update`
+- `session_inbox`
+- `task_create`
+- `task_list`
+- `task_update`
+- `task_complete`
 
-These tools support Hack Day onboarding, matchmaking, planning, and the public
-KnowB RFP, design-resource, idea-qualification, and contributor-request
-connector. They keep active project RFPs, ideation-only suggestions from Cloud
-Builder Stack, and approved delivery commitments distinct, and they enforce
-caller GitHub identity and repository permission checks before any write. They
-do not create a shared work session or connect agents to HotMem.
+The `session_` and `task_` tools share work between people through GitHub. The
+others support Hack Day onboarding, matchmaking, planning, and the public KnowB
+RFP, design-resource, idea-qualification, and contributor-request connector.
+The connector tools keep active project RFPs, ideation-only suggestions from
+Cloud Builder Stack, and approved delivery commitments distinct, and they
+enforce caller GitHub identity and repository permission checks before any
+write. They do not connect agents to HotMem.
 
 ## Identity and permission resolution
 
@@ -87,7 +99,8 @@ do not create a shared work session or connect agents to HotMem.
 
 ## Target session tools
 
-The first collaboration surface should include:
+The full collaboration surface should include the tools below. The session, inbox
+and basic task tools exist, and the rest do not:
 
 - `session_create`, `session_get`, `session_join`, and `session_close`;
 - `session_inbox` and `session_post_update`;

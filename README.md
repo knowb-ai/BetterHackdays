@@ -289,6 +289,8 @@ without forking business logic.
 - slug resolution prototype
 - workspace repo metadata gating inside slug resolution
 - real MCP server wrapper around the shared function layer
+- work sessions, shared tasks and an inbox through an existing GitHub repository
+  ([contract](./docs/work-session-contract.md))
 - OKF contract for governed knowledge files
 - unit and scenario integration tests
 

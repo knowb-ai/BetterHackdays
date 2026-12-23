@@ -66,6 +66,16 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "list_contributor_requests": "List private contributor requests for the verified requester or a verified BetterHackdays maintainer/admin.",
     "authorize_github_mutation": "Verify authenticated human identity, exact repository permission, and Kenobi scope before any GitHub write.",
     "grant_repository_access": "Separate owner-only, explicitly confirmed repository access grant scoped to an allowlisted repository.",
+    "session_create": "Create a work session in an existing GitHub repository. Shows a preview first and writes only when confirmed is true.",
+    "session_get": "Read a work session: its purpose, state, people and who has joined.",
+    "session_join": "Join a work session you are named in, using your own GitHub account.",
+    "session_close": "Close a work session you own. Its history stays readable and open tasks stay open.",
+    "session_post_update": "Post an update to a work session, or to one of its tasks.",
+    "session_inbox": "Read what others in a work session wrote. Items repeat until you pass the returned cursor as acknowledge.",
+    "task_create": "Add a task to a work session as a GitHub issue, optionally assigned to someone in it.",
+    "task_list": "List a work session's tasks with their status and who has them.",
+    "task_update": "Set a task to todo, in_progress, blocked or done. Starting a task assigns it to you, unless someone else has it.",
+    "task_complete": "Mark a task done and close its GitHub issue.",
 }
 
 

@@ -16,6 +16,7 @@ from typing import Any, Callable, Optional
 import uuid
 
 from .db import _row_to_dict, ensure_schema, get_conn
+from .http_reads import open_read
 
 GITHUB_API_BASE = "https://api.github.com"
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com"
@@ -541,7 +542,7 @@ def fetch_public_org_repos(
         "?type=public&per_page=100"
     )
     req = urllib.request.Request(url, headers=_github_headers())
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with open_read(req, timeout=timeout) as resp:
         payload = json.loads(resp.read().decode("utf-8"))
     if not isinstance(payload, list):
         return []
@@ -574,7 +575,7 @@ def fetch_public_repo_readme(
         headers={"User-Agent": "BetterHackdays-Connector/0.1"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_read(req, timeout=timeout) as resp:
             return resp.read().decode("utf-8")
     except (urllib.error.URLError, TimeoutError, ValueError):
         return None
@@ -1044,7 +1045,7 @@ def fetch_canonical_idea_catalogue_markdown(*, timeout: float = 10.0) -> str:
         CANONICAL_IDEA_CATALOGUE_RAW_URL,
         headers={"User-Agent": "BetterHackdays-Connector/0.1"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with open_read(req, timeout=timeout) as resp:
         return resp.read().decode("utf-8")
 
 
@@ -1082,7 +1083,7 @@ def fetch_public_showcase_entries(*, timeout: float = 10.0) -> list[dict[str, An
         PUBLIC_SHOWCASE_INDEX_URL,
         headers={"User-Agent": "BetterHackdays-Connector/0.1"},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with open_read(req, timeout=timeout) as resp:
         return parse_public_showcase_html(resp.read().decode("utf-8"))
 
 
@@ -1807,7 +1808,7 @@ def _fetch_cloud_builder_stack_policy_state(*, timeout: float = 10.0) -> dict[st
         )
         req = urllib.request.Request(url, headers=_github_headers())
         try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with open_read(req, timeout=timeout) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 content_b64 = data.get("content", "")
                 decoded = base64.b64decode(content_b64).decode("utf-8", errors="ignore")
@@ -1828,13 +1829,13 @@ def _fetch_cloud_builder_stack_policy_state(*, timeout: float = 10.0) -> dict[st
     )
     req = urllib.request.Request(branch_url, headers=_github_headers())
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_read(req, timeout=timeout) as resp:
             branch_data = json.loads(resp.read().decode("utf-8"))
             if branch_data.get("protected") is True:
                 prot_url = f"{branch_url}/protection"
                 prot_req = urllib.request.Request(prot_url, headers=_github_headers())
                 try:
-                    with urllib.request.urlopen(prot_req, timeout=timeout) as prot_resp:
+                    with open_read(prot_req, timeout=timeout) as prot_resp:
                         prot_data = json.loads(prot_resp.read().decode("utf-8"))
                         pr_reviews = prot_data.get("required_pull_request_reviews") or {}
                         if (
@@ -1851,7 +1852,7 @@ def _fetch_cloud_builder_stack_policy_state(*, timeout: float = 10.0) -> dict[st
     rulesets_url = f"{GITHUB_API_BASE}/repos/{CANONICAL_IDEA_CATALOGUE_REPO}/rulesets"
     req = urllib.request.Request(rulesets_url, headers=_github_headers())
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_read(req, timeout=timeout) as resp:
             rulesets = json.loads(resp.read().decode("utf-8"))
             if isinstance(rulesets, list):
                 for rs in rulesets:
@@ -1865,7 +1866,7 @@ def _fetch_cloud_builder_stack_policy_state(*, timeout: float = 10.0) -> dict[st
                         detail_url, headers=_github_headers()
                     )
                     try:
-                        with urllib.request.urlopen(detail_req, timeout=timeout) as detail_resp:
+                        with open_read(detail_req, timeout=timeout) as detail_resp:
                             detail = json.loads(detail_resp.read().decode("utf-8"))
                     except (urllib.error.URLError, TimeoutError, ValueError):
                         continue
@@ -2305,7 +2306,7 @@ def resolve_live_github_auth_context(
 
     try:
         user_req = urllib.request.Request(f"{GITHUB_API_BASE}/user", headers=headers)
-        with urllib.request.urlopen(user_req, timeout=timeout) as resp:
+        with open_read(user_req, timeout=timeout) as resp:
             user_data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, ValueError):
         return {"identity_lookup_failed": True}
@@ -2327,7 +2328,7 @@ def resolve_live_github_auth_context(
             f"{urllib.parse.quote(login)}/permission"
         )
         perm_req = urllib.request.Request(perm_url, headers=headers)
-        with urllib.request.urlopen(perm_req, timeout=timeout) as resp:
+        with open_read(perm_req, timeout=timeout) as resp:
             perm_data = json.loads(resp.read().decode("utf-8"))
         permission = _clean_text(perm_data.get("permission") or "none").lower()
     except urllib.error.HTTPError as exc:
@@ -2335,7 +2336,7 @@ def resolve_live_github_auth_context(
             try:
                 repo_url = f"{GITHUB_API_BASE}/repos/{normalized_target}"
                 repo_req = urllib.request.Request(repo_url, headers=headers)
-                with urllib.request.urlopen(repo_req, timeout=timeout) as resp:
+                with open_read(repo_req, timeout=timeout) as resp:
                     repo_data = json.loads(resp.read().decode("utf-8"))
                 if isinstance(repo_data, dict):
                     permission = _permission_from_repo_payload(repo_data)
@@ -2363,7 +2364,7 @@ def resolve_live_github_auth_context(
         inst_req = urllib.request.Request(
             inst_url, headers=_github_headers(inst_token)
         )
-        with urllib.request.urlopen(inst_req, timeout=timeout) as resp:
+        with open_read(inst_req, timeout=timeout) as resp:
             inst_data = json.loads(resp.read().decode("utf-8"))
         for inst in inst_data.get("installations", []):
             if isinstance(inst, dict) and inst.get("app_slug") == "knowb-kenobi":
@@ -3325,7 +3326,7 @@ def fetch_design_resource_content(path: str, *, timeout: float = 10.0) -> Option
         url, headers={"User-Agent": "BetterHackdays-Connector/0.1"}
     )
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
+        with open_read(request, timeout=timeout) as response:
             return response.read().decode("utf-8", errors="replace")
     except (urllib.error.URLError, TimeoutError, ValueError):
         return None

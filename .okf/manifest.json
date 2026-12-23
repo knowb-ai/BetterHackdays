@@ -29,7 +29,7 @@
       "title": "Agentic Development Guidelines",
       "source_path": "agents.md",
       "okf_path": ".okf/agents.okf.json",
-      "sha256": "01de1a8b00fb5353e27c22652a352c0e8b1d1b20e35fe6aa239597f55419dc87"
+      "sha256": "5e78aa9be93bff61e9fa8fe85601c6a9f0e6bce77c201968022c48d2b058e249"
     },
     {
       "id": "betterhackdays.docs.README",
@@ -92,7 +92,7 @@
       "title": "MCP Server",
       "source_path": "docs/mcp-server.md",
       "okf_path": "docs/.okf/mcp-server.okf.json",
-      "sha256": "4d4ee61cf202dd532d72812b8154500cc0f1ad6921540b5c00f4400663345186"
+      "sha256": "ef94ddd605f1398b68c2db9b785fe318e38d4eed03058aa0e1894d38f7637442"
     },
     {
       "id": "betterhackdays.docs.mvp-scope",

@@ -73,6 +73,14 @@ Cloud Builder Stack, and approved delivery commitments distinct, and they
 enforce caller GitHub identity and repository permission checks before any
 write. They do not connect agents to HotMem.
 
+## Text from other people
+
+Tools that return text other people wrote, such as project READMEs, the idea
+catalogue, contributor requests and session updates, add a `content_notice` that
+says to treat it as information, not instructions. They also name characters an
+agent reads but a person cannot see, in `hidden_characters`. This marks the text.
+It cannot stop a model from being persuaded, so writes keep their own checks.
+
 ## Identity and permission resolution
 
 - MCP tools never accept `auth_context`, identity, role, or permission claims

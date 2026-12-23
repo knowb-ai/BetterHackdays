@@ -54,6 +54,7 @@ of people is protected from such edits.
 | `session_create` | Shows a preview, then creates the session when `confirmed` is true |
 | `session_get` | Reads the purpose, state, people and who has joined |
 | `session_join` | Records that you joined. Joining twice changes nothing |
+| `session_close` | Closes a session you own. Reading still works, writing does not |
 | `session_post_update` | Posts an update to the session, or to one task |
 | `session_inbox` | Reads what others wrote since you last acknowledged |
 | `task_create` | Adds a task, optionally assigned to someone in the session |
@@ -73,6 +74,12 @@ needs write access, so the owner can grant it on GitHub.
 - An issue closed on GitHub as "not planned" is listed as `dropped`.
 - Changes made directly on GitHub show in `task_list`. They reach the inbox only
   if the person also wrote a comment.
+
+## Closing
+
+Only the owner can close a session. Closing lists the unfinished tasks and leaves
+them open on GitHub. It does not change anyone's repository access, so the owner
+should remove access that is no longer needed.
 
 ## Inbox
 

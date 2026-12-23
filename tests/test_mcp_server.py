@@ -78,6 +78,7 @@ class McpServerTest(unittest.TestCase):
                 "session_create",
                 "session_get",
                 "session_join",
+                "session_close",
                 "session_post_update",
                 "session_inbox",
                 "task_create",

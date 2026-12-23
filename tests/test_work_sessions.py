@@ -378,5 +378,37 @@ class TaskTest(WorkSessionCase):
         self.assertEqual((updated["status"], updated["task"]["status"]), ("partly_done", "in_progress"))
 
 
+class CloseTest(WorkSessionCase):
+    def test_only_the_owner_closes_and_then_nobody_writes(self) -> None:
+        session = self.start()
+        done = self.run_as("ada", "task_create", session, "Done thing")["task"]["number"]
+        left = self.run_as("ada", "task_create", session, "Open thing")["task"]["number"]
+        self.run_as("ben", "task_complete", session, done)
+        self.assertDenied(self.run_as("ben", "session_close", session), "only_the_owner_can_close")
+
+        closed = self.run_as("ada", "session_close", session, "We shipped it")
+        self.assertEqual(closed["status"], "closed")
+        self.assertEqual([task["number"] for task in closed["unfinished_tasks"]], [left])
+        self.assertIn("keeps their access", closed["detail"])
+
+        before = len(self.github.writes())
+        for tool, args in {
+            "session_join": (),
+            "session_post_update": ("One more thing",),
+            "task_create": ("Late task",),
+            "task_update": (left, "in_progress"),
+            "task_complete": (left,),
+        }.items():
+            with self.subTest(tool=tool):
+                self.assertDenied(self.run_as("ben", tool, session, *args), "session_closed")
+        self.assertEqual(self.run_as("ada", "session_close", session)["status"], "closed")
+        self.assertEqual(len(self.github.writes()), before)
+
+        self.assertEqual(self.run_as("ben", "session_get", session)["state"], "closed")
+        self.assertEqual(len(self.run_as("ben", "task_list", session)["tasks"]), 2)
+        last = self.run_as("ben", "session_inbox", session)["items"][-1]
+        self.assertEqual((last["kind"], last["text"]), ("closed", "Closed the session.\n\nWe shipped it"))
+
+
 if __name__ == "__main__":
     unittest.main()

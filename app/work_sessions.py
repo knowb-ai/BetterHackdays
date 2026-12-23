@@ -275,14 +275,18 @@ def _open_session(session: str, *, for_writing: bool = False) -> Session:
     if not loaded.has_member(me):
         raise SessionDenied("not_a_participant", f"{me} is not named in this session. Only its owner can add people.")
     if for_writing:
-        if not loaded.is_open:
-            raise SessionDenied("session_closed", "This session is closed. You can still read it.")
-        if not loaded.private and record.get("public") is not True:
-            raise SessionDenied(
-                "repository_is_public",
-                "This repository has become public since the session started, so nothing was sent.",
-            )
+        _check_writable(loaded)
     return loaded
+
+
+def _check_writable(session: Session) -> None:
+    if not session.is_open:
+        raise SessionDenied("session_closed", "This session is closed. You can still read it.")
+    if not session.private and session.record.get("public") is not True:
+        raise SessionDenied(
+            "repository_is_public",
+            "This repository has become public since the session started, so nothing was sent.",
+        )
 
 
 def _joined(session: Session) -> dict[str, str]:
@@ -564,6 +568,33 @@ def session_join(session: str) -> dict[str, Any]:
 
 
 @_tool
+def session_close(session: str, summary: str = "") -> dict[str, Any]:
+    """Close a session you own. Its history stays readable and open tasks stay open."""
+    loaded = _open_session(session)
+    if not _same(loaded.me, loaded.owner):
+        raise SessionDenied("only_the_owner_can_close", f"Ask {loaded.owner} to close this session.")
+    text = _checked_text(summary, "summary", MAX_TEXT) if summary.strip() else ""
+    unfinished = [task for task in map(_task, _task_issues(loaded)) if task["status"] not in {"done", "dropped"}]
+    result = {
+        "status": "closed",
+        "session": loaded.ref,
+        "url": loaded.issue["html_url"],
+        "unfinished_tasks": unfinished,
+        "detail": f"Everyone keeps their access to {loaded.repository}. Remove it on GitHub if it is no longer needed.",
+    }
+    if not loaded.is_open:
+        return result
+    _check_writable(loaded)
+    _github("PATCH", loaded.path, {"state": "closed", "state_reason": "completed"})
+    body = "Closed the session." + (f"\n\n{text}" if text else "")
+    try:
+        _github("POST", f"{loaded.path}/comments", {"body": _with_record(body, {"kind": "closed"})})
+    except SessionDenied as exc:
+        result |= {"status": "partly_done", "detail": f"The session is closed, but the others were not told. {exc.detail}"}
+    return result
+
+
+@_tool
 def session_post_update(session: str, message: str, task: Optional[int] = None) -> dict[str, Any]:
     """Post an update to the session, or to one of its tasks."""
     loaded = _open_session(session, for_writing=True)
@@ -741,6 +772,7 @@ SESSION_TOOLS: dict[str, Callable[..., dict[str, Any]]] = {
     "session_create": session_create,
     "session_get": session_get,
     "session_join": session_join,
+    "session_close": session_close,
     "session_post_update": session_post_update,
     "session_inbox": session_inbox,
     "task_create": task_create,

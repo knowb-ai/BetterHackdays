@@ -1,6 +1,6 @@
 {
   "server": "betterhackdays-hack-day",
-  "tool_count": 38,
+  "tool_count": 39,
   "tool_groups": [
     {
       "key": "explore",
@@ -387,6 +387,23 @@
               "name": "session",
               "type": "str",
               "default": ""
+            }
+          ]
+        },
+        {
+          "name": "session_close",
+          "description": "Close a work session you own. Its history stays readable and open tasks stay open.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "summary",
+              "type": "str",
+              "default": "''"
             }
           ]
         },

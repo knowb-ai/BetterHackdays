@@ -69,6 +69,8 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
     "session_create": "Create a work session in an existing GitHub repository. Shows a preview first and writes only when confirmed is true.",
     "session_get": "Read a work session: its purpose, state, people and who has joined.",
     "session_join": "Join a work session you are named in, using your own GitHub account.",
+    "session_post_update": "Post an update to everyone in a work session.",
+    "session_inbox": "Read what others in a work session wrote. Items repeat until you pass the returned cursor as acknowledge.",
 }
 
 

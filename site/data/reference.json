@@ -1,6 +1,6 @@
 {
   "server": "betterhackdays-hack-day",
-  "tool_count": 32,
+  "tool_count": 34,
   "tool_groups": [
     {
       "key": "explore",
@@ -387,6 +387,45 @@
               "name": "session",
               "type": "str",
               "default": ""
+            }
+          ]
+        },
+        {
+          "name": "session_post_update",
+          "description": "Post an update to everyone in a work session.",
+          "badge": "Writes to GitHub",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "message",
+              "type": "str",
+              "default": ""
+            }
+          ]
+        },
+        {
+          "name": "session_inbox",
+          "description": "Read what others in a work session wrote. Items repeat until you pass the returned cursor as acknowledge.",
+          "badge": "",
+          "params": [
+            {
+              "name": "session",
+              "type": "str",
+              "default": ""
+            },
+            {
+              "name": "acknowledge",
+              "type": "Optional[str]",
+              "default": "None"
+            },
+            {
+              "name": "include_own",
+              "type": "bool",
+              "default": "False"
             }
           ]
         }

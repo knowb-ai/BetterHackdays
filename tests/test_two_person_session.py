@@ -85,6 +85,31 @@ class TwoPersonSessionTest(unittest.TestCase):
 
         self.drive(story)
 
+    def test_an_update_waits_for_someone_who_was_offline(self) -> None:
+        async def story() -> None:
+            async with self.server_for("ada") as ada:
+                created = await ada(
+                    "session_create", repository=REPO, purpose="Ship the demo", participants=["ben"], confirmed=True
+                )
+                session = created["session"]
+                async with self.server_for("ben") as ben:
+                    await ben("session_join", session=session)
+                    self.assertEqual((await ben("session_inbox", session=session))["items"], [])
+                # Ben's server is off now.
+                await ada("session_post_update", session=session, message="Stage is booked")
+
+            # Ada's server is off now. A new server for Ben reads the same database.
+            async with self.server_for("ben") as ben:
+                waiting = await ben("session_inbox", session=session)
+                self.assertEqual([item["text"] for item in waiting["items"]], ["Stage is booked"])
+            async with self.server_for("ben") as ben:
+                again = await ben("session_inbox", session=session)
+                self.assertEqual(again["items"], waiting["items"])
+                done = await ben("session_inbox", session=session, acknowledge=waiting["cursor"])
+                self.assertEqual(done["items"], [])
+
+        self.drive(story)
+
 
 if __name__ == "__main__":
     unittest.main()

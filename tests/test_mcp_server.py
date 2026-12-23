@@ -78,6 +78,8 @@ class McpServerTest(unittest.TestCase):
                 "session_create",
                 "session_get",
                 "session_join",
+                "session_post_update",
+                "session_inbox",
             },
         )
         self.assertIn("Hack Day", server.tools["resolve_slug"]["description"])

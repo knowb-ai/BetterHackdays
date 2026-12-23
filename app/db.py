@@ -77,6 +77,14 @@ CREATE TABLE IF NOT EXISTS contributor_requests (
     created_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS session_inbox (
+    session         TEXT NOT NULL,
+    login           TEXT NOT NULL,
+    cursor          TEXT NOT NULL,
+    updated_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (session, login)
+);
+
 CREATE INDEX IF NOT EXISTS idx_swipes_from ON swipes (from_harness_id);
 CREATE INDEX IF NOT EXISTS idx_swipes_to ON swipes (to_harness_id);
 CREATE INDEX IF NOT EXISTS idx_matches_harness ON matches (harness_ids);

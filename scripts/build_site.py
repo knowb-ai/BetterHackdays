@@ -72,7 +72,13 @@ TOOL_GROUPS: list[tuple[str, str, list[str]]] = [
     (
         "sessions",
         "Work sessions",
-        ["session_create", "session_get", "session_join"],
+        [
+            "session_create",
+            "session_get",
+            "session_join",
+            "session_post_update",
+            "session_inbox",
+        ],
     ),
     (
         "hackday",
@@ -105,6 +111,7 @@ WRITE_TOOLS = {
     "grant_repository_access": "Preview only",
     "session_create": "Writes to GitHub",
     "session_join": "Writes to GitHub",
+    "session_post_update": "Writes to GitHub",
 }
 
 REQUEST_TYPE_DETAILS: dict[str, tuple[str, str]] = {

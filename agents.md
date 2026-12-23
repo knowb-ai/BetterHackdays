@@ -63,6 +63,12 @@ The repo is currently centered on the BetterHackdays matchmaking backend, with a
   `scripts/build_site.py`.
 - `docs/` now holds the planning stubs for the broader product.
 
+## GitHub workflows
+
+- Pin every action to a full commit, with its version in a comment. Give the
+  default token read access only, and check downloads against a checksum.
+- `tests/test_workflow_safety.py` enforces this.
+
 ## Agent workflow
 
 - Check the current branch and git status before editing.

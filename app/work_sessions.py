@@ -40,7 +40,12 @@ _REPOSITORY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$
 _SESSION = re.compile(
     r"^(?:https://[^/\s]+/)?(?P<repository>[^/\s#]+/[^/\s#]+)(?:#|/issues/)(?P<number>[1-9]\d{0,9})$"
 )
-_CURSOR = re.compile(r"^(?P<at>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/(?P<comment>\d{1,18})/(?P<task>\d{1,10})$")
+_CURSOR = re.compile(
+    r"^(?P<at>\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ)/(?P<comment>\d{1,18})/(?P<tasks>(?:\d{1,10}(?:,\d{1,10}){0,999})?)$"
+)
+# Direction overrides, invisible separators and tag letters: an agent reads them and a person cannot see them.
+# Zero-width joiners are left out because emoji and several scripts need them.
+_HIDDEN = re.compile("[\u200b\u202a-\u202e\u2060-\u2064\u2066-\u2069\U000e0000-\U000e007f]")
 _LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 _RECORD = re.compile(r"\n*<!-- betterhackdays (\{[^\n]*\}) -->\s*$")
 _SECRET = re.compile(
@@ -60,12 +65,16 @@ class SessionDenied(Exception):
 
 
 def _tool(func: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
-    """Return refusals as plain results, like the other BetterHackdays tools."""
+    """Return refusals as plain results, and report characters a person cannot see."""
 
     @functools.wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> dict[str, Any]:
         try:
-            return func(*args, **kwargs)
+            result = func(*args, **kwargs)
+            hidden = sorted(set(_HIDDEN.findall(json.dumps(result, ensure_ascii=False))))
+            if hidden:
+                result["hidden_characters"] = [f"U+{ord(character):04X}" for character in hidden]
+            return result
         except SessionDenied as exc:
             return {"status": "denied", "reason": exc.reason, "detail": exc.detail, **exc.extra}
 
@@ -137,13 +146,22 @@ def _http_denied(exc: urllib.error.HTTPError) -> SessionDenied:
             "not_found_or_no_access",
             "GitHub reports nothing there. It gives the same answer when your account or token has no access.",
         )
-    if exc.code == 429 or (exc.code == 403 and exc.headers.get("X-RateLimit-Remaining") == "0"):
+    if exc.code == 429 or (exc.code == 403 and _is_rate_limit(exc)):
         return SessionDenied("github_rate_limited", "GitHub's rate limit is reached. Try again later.")
     if exc.code == 403:
         return SessionDenied(
             "github_forbidden", "GITHUB_TOKEN is not allowed to do this. It needs read and write access to issues."
         )
     return SessionDenied("github_refused", f"GitHub refused the request with status {exc.code}.")
+
+
+def _is_rate_limit(exc: urllib.error.HTTPError) -> bool:
+    if exc.headers.get("X-RateLimit-Remaining") == "0" or exc.headers.get("Retry-After"):
+        return True
+    try:
+        return b"rate limit" in exc.read(10_000).lower()
+    except (OSError, http.client.HTTPException):
+        return False
 
 
 def _pages(path: str, **query: Any) -> tuple[list[dict[str, Any]], bool]:
@@ -421,25 +439,29 @@ def _set_status(path: str, issue: dict[str, Any], status: str) -> None:
 
 @dataclass(frozen=True)
 class Cursor:
-    """How far one person has read. Only comments and tasks after it are new."""
+    """What one person has read: comments up to one point, and these tasks.
+
+    Tasks are listed one by one because a task with a lower number can be added
+    to the session later. GitHub allows 100 sub-issues, so the list stays short.
+    """
 
     at: str
     comment: int = 0
-    task: int = 0
+    tasks: frozenset[int] = frozenset()
 
     def __str__(self) -> str:
-        return f"{self.at}/{self.comment}/{self.task}"
+        return f"{self.at}/{self.comment}/{','.join(map(str, sorted(self.tasks)))}"
 
     def furthest(self, other: "Cursor") -> "Cursor":
         ahead = other if other.comment > self.comment else self
-        return Cursor(ahead.at, ahead.comment, max(self.task, other.task))
+        return Cursor(ahead.at, ahead.comment, self.tasks | other.tasks)
 
     @classmethod
     def parse(cls, value: str) -> "Cursor":
         match = _CURSOR.match(str(value or "").strip())
         if match is None:
             raise SessionDenied("invalid_input", "acknowledge must be a cursor that session_inbox returned.")
-        return cls(match["at"], int(match["comment"]), int(match["task"]))
+        return cls(match["at"], int(match["comment"]), frozenset(map(int, filter(None, match["tasks"].split(",")))))
 
 
 def _read_cursor(session: Session) -> Cursor:
@@ -637,11 +659,12 @@ def session_inbox(
         cursor = cursor.furthest(Cursor.parse(acknowledge))
         _save_cursor(loaded, cursor)
 
-    # Tasks are read before comments, so a comment always finds its task.
-    tasks = {issue["number"]: issue for issue in _task_issues(loaded)}
+    # Comments are read before tasks. The other way round, an update on a task
+    # created in between would match no task and be skipped for good.
     comments, more = _pages(
         f"/repos/{loaded.repository}/issues/comments", since=cursor.at, sort="created", direction="asc"
     )
+    tasks = {issue["number"]: issue for issue in _task_issues(loaded)}
     items: list[dict[str, Any]] = []
     hidden = 0
 
@@ -658,12 +681,12 @@ def session_inbox(
         if len(items) == MAX_INBOX:
             more = True
             break
-        cursor = Cursor(comment["created_at"], comment["id"], cursor.task)
+        cursor = Cursor(comment["created_at"], comment["id"], cursor.tasks)
         number = int(comment["issue_url"].rsplit("/", 1)[1])
         if (number == loaded.number or number in tasks) and wanted(comment["user"]["login"]):
             items.append(_message(comment, tasks.get(number)))
     for number, issue in sorted(tasks.items()):
-        if number > cursor.task and wanted(issue["user"]["login"]):
+        if number not in cursor.tasks and wanted(issue["user"]["login"]):
             text, _ = _split_record(issue.get("body"))
             items.append(
                 {
@@ -676,7 +699,7 @@ def session_inbox(
                     "url": issue["html_url"],
                 }
             )
-    cursor = Cursor(cursor.at, cursor.comment, max([cursor.task, *tasks]))
+    cursor = Cursor(cursor.at, cursor.comment, cursor.tasks | frozenset(tasks))
     items.sort(key=lambda item: item["at"])
     return {
         "status": "ok",

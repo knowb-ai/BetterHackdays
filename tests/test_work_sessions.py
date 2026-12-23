@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import os
 import tempfile
 import unittest
@@ -238,6 +239,54 @@ class InboxTest(WorkSessionCase):
             result = self.inbox("ben", session, acknowledge=result["cursor"])
         self.assertEqual(seen, [f"Note {n}" for n in range(120)])
 
+    def drain(self, login: str, session: str) -> list[tuple[str, str]]:
+        """Read and acknowledge until nothing is left."""
+        seen: list[tuple[str, str]] = []
+        while True:
+            result = self.inbox(login, session)
+            if not result["items"]:
+                return seen
+            seen += [(item["kind"], item["text"]) for item in result["items"]]
+            self.inbox(login, session, acknowledge=result["cursor"])
+
+    def test_an_update_on_a_task_created_during_the_read_is_not_lost(self) -> None:
+        session = self.start()
+        for step in ("_task_issues", "_pages"):
+            with self.subTest(after=step):
+                real, pending = getattr(work_sessions, step), [True]
+
+                def racing(*args: Any, **kwargs: Any) -> Any:
+                    found = real(*args, **kwargs)
+                    if pending and pending.pop():
+                        task = self.run_as("ada", "task_create", session, "Stage", f"New {step}")["task"]["number"]
+                        self.run_as("ada", "session_post_update", session, f"Update {step}", task=task)
+                    return found
+
+                with mock.patch.object(work_sessions, step, racing):
+                    first = self.inbox("ben", session)
+                self.inbox("ben", session, acknowledge=first["cursor"])
+                seen = [(item["kind"], item["text"]) for item in first["items"]] + self.drain("ben", session)
+                self.assertEqual(sorted(seen), [("task_created", f"New {step}"), ("update", f"Update {step}")])
+
+    def test_a_task_with_a_lower_number_added_later_still_arrives(self) -> None:
+        session = self.start()
+        late = self.github.add_issue(REPO, "ada", "Older issue", "Added later")
+        self.run_as("ada", "task_create", session, "Newer issue")
+        self.assertEqual(self.drain("ben", session), [("task_created", "")])
+
+        env = {"GITHUB_TOKEN": "token-ada", "GITHUB_API_URL": self.github.url}
+        with mock.patch.dict(os.environ, env):
+            path = f"/repos/{REPO}/issues/{session.split('#')[1]}/sub_issues"
+            work_sessions._github("POST", path, {"sub_issue_id": late["id"]})
+        self.assertEqual(self.drain("ben", session), [("task_created", "Added later")])
+
+    def test_characters_a_person_cannot_see_are_reported(self) -> None:
+        session = self.start()
+        self.run_as("ada", "session_post_update", session, "Plain \U0001f469\u200d\U0001f4bb text")
+        self.assertNotIn("hidden_characters", self.inbox("ben", session))
+        self.run_as("ada", "session_post_update", session, "Looks fine\u202e\U000e0041")
+        self.assertEqual(self.inbox("ben", session)["hidden_characters"], ["U+202E", "U+E0041"])
+
     def test_secrets_and_empty_messages_are_not_posted(self) -> None:
         session = self.start()
         before = len(self.github.writes())
@@ -412,6 +461,19 @@ class ConnectionTest(WorkSessionCase):
         with self.failing(dropped, 99, "GET"):
             self.assertDenied(self.run_as("ben", "session_get", session), "github_unavailable")
         self.assertEqual(self.tried, 3)
+
+    def test_a_short_term_rate_limit_is_not_called_a_permission_problem(self) -> None:
+        session = self.start()
+        cases = [
+            ({"Retry-After": "60"}, b"", "github_rate_limited"),
+            ({}, b'{"message": "You have exceeded a secondary rate limit."}', "github_rate_limited"),
+            ({}, b'{"message": "Resource not accessible"}', "github_forbidden"),
+        ]
+        for headers, body, reason in cases:
+            with self.subTest(reason=reason, headers=headers):
+                error = urllib.error.HTTPError("", 403, "Forbidden", headers, io.BytesIO(body))  # type: ignore[arg-type]
+                with self.failing(error, 1, "GET"):
+                    self.assertDenied(self.run_as("ben", "session_get", session), reason)
 
     def test_a_lost_answer_repeats_reads_but_never_writes(self) -> None:
         session = self.start()

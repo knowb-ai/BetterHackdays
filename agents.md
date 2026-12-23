@@ -91,6 +91,8 @@ The repo is currently centered on the BetterHackdays matchmaking backend, with a
 - Wrap a tool that returns text other people wrote in `has_outside_text`
   (`app/outside_text.py`). `tests/test_outside_text.py` fails until a new tool is
   sorted into one of its two groups.
+- Read over the network with `open_read` (`app/http_reads.py`), which tries a lost
+  connection once more. Never repeat a request that changes something.
 - Keep public source fetchers live in production defaults. Tests patch them so
   the suite stays hermetic.
 - Do not store contributor request details publicly, and never grant repository

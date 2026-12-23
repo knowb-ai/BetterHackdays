@@ -16,6 +16,7 @@ from typing import Any, Optional
 
 from . import event_ingest, matchmaking, planner, rfp_connector, slug_resolution, work_sessions
 from .db import _dumps, _loads, _row_to_dict, get_conn
+from .outside_text import has_outside_text
 
 
 class ProfileNotFoundError(ValueError):
@@ -167,6 +168,7 @@ def update_profile(
     }
 
 
+@has_outside_text
 def get_match_cards(harness_id: str) -> dict[str, Any]:
     """Return the scored, sorted, anonymized card deck for a harness."""
     return {"cards": matchmaking.get_match_cards(harness_id)}
@@ -210,6 +212,7 @@ def get_survey_state(harness_id: str) -> dict[str, Any]:
     return survey.survey_state(harness_id)
 
 
+@has_outside_text
 def ingest_event_text(
     text: str,
     source_label: str = "Pasted event text",
@@ -291,6 +294,7 @@ def resolve_slug(
     )
 
 
+@has_outside_text
 def list_project_rfps(
     visibility: Optional[str] = None,
 ) -> dict[str, Any]:
@@ -298,6 +302,7 @@ def list_project_rfps(
     return rfp_connector.list_project_rfps(visibility=visibility)
 
 
+@has_outside_text
 def read_project_rfp(
     rfp_id: str,
 ) -> dict[str, Any]:
@@ -305,6 +310,7 @@ def read_project_rfp(
     return rfp_connector.read_project_rfp(rfp_id)
 
 
+@has_outside_text
 def search_project_rfps(
     query: str,
     include_design_resources: bool = False,
@@ -316,6 +322,7 @@ def search_project_rfps(
     )
 
 
+@has_outside_text
 def compare_project_rfps(
     rfp_ids: list[str],
 ) -> dict[str, Any]:
@@ -328,6 +335,7 @@ def list_design_resources() -> dict[str, Any]:
     return rfp_connector.list_design_resources()
 
 
+@has_outside_text
 def read_design_resource(
     path: str,
     repo: str = rfp_connector.DESIGN_RESOURCE_REPO,
@@ -344,6 +352,7 @@ def search_design_resources(query: str) -> dict[str, Any]:
     return rfp_connector.search_design_resources(query)
 
 
+@has_outside_text
 def fetch_idea_catalogue(
     query: Optional[str] = None,
     section: Optional[str] = None,
@@ -357,6 +366,7 @@ def fetch_idea_catalogue(
     )
 
 
+@has_outside_text
 def qualify_idea(
     title: str,
     summary: str,
@@ -374,6 +384,7 @@ def qualify_idea(
     )
 
 
+@has_outside_text
 def propose_idea_catalogue_addition(
     title: str,
     summary: str,
@@ -429,6 +440,7 @@ def submit_contributor_request(
     )
 
 
+@has_outside_text
 def list_contributor_requests(
     auth_context: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
@@ -481,6 +493,7 @@ def _mcp_service_auth_context(target_repo: str) -> dict[str, Any]:
     return rfp_connector.resolve_service_auth_context(target_repo)
 
 
+@has_outside_text
 def propose_idea_catalogue_addition_mcp(
     title: str,
     summary: str,
@@ -524,6 +537,7 @@ def submit_contributor_request_mcp(
     )
 
 
+@has_outside_text
 def list_contributor_requests_mcp() -> dict[str, Any]:
     """MCP entry point that resolves identity server-side before listing private requests."""
     return list_contributor_requests(

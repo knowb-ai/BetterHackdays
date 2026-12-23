@@ -71,7 +71,7 @@
       "title": "MCP Server",
       "source_path": "docs/mcp-server.md",
       "okf_path": "docs/.okf/mcp-server.okf.json",
-      "sha256": "4d4ee61cf202dd532d72812b8154500cc0f1ad6921540b5c00f4400663345186"
+      "sha256": "ef94ddd605f1398b68c2db9b785fe318e38d4eed03058aa0e1894d38f7637442"
     },
     {
       "id": "betterhackdays.docs.mvp-scope",

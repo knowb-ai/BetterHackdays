@@ -9,6 +9,8 @@ when governed knowledge files change.
 
 ## Local Runtime
 
+Use Python 3.11 or newer. CI runs 3.12.
+
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt

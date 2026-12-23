@@ -2,4 +2,4 @@ fastapi
 uvicorn[standard]
 pydantic
 python-dotenv
-mcp
+mcp>=2.0,<3

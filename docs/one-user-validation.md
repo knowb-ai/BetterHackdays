@@ -125,7 +125,7 @@ Keep a second terminal for the client or for direct HTTP calls.
 - `/planner/timeline` includes the final submission deadline
 - `/planner/checklist` includes workspace next steps when room context exists
 - `/slug/resolve` hides workspace repo metadata from unauthorized callers
-- `app.mcp_server.create_server()` returns a `FastMCP` server with registered tools
+- `app.mcp_server.create_server()` returns an `MCPServer` server with registered tools
 
 ## Integration Coverage
 

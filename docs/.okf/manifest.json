@@ -22,7 +22,7 @@
       "title": "Development",
       "source_path": "docs/development.md",
       "okf_path": "docs/.okf/development.okf.json",
-      "sha256": "6cf1b74858de59034e97cea506ae554daeeaf894366f00a2ae6986512df3ce6f"
+      "sha256": "0bda65fa2a1f7aa4f6c2f115bb0ca30e21511534a187f0e4917b9ed49afa098f"
     },
     {
       "id": "betterhackdays.docs.design-decision-hotmem-work-os",
@@ -71,7 +71,7 @@
       "title": "MCP Server",
       "source_path": "docs/mcp-server.md",
       "okf_path": "docs/.okf/mcp-server.okf.json",
-      "sha256": "a7688a4f931fdfa76e6fb720b77ef14e599c11cae60a835995564d7c885966f3"
+      "sha256": "eba32ef52e064bab6d640fc4bcc6276a797ade1ce9cb70833e1c750f72934bfb"
     },
     {
       "id": "betterhackdays.docs.mvp-scope",
@@ -85,7 +85,7 @@
       "title": "One-User Validation",
       "source_path": "docs/one-user-validation.md",
       "okf_path": "docs/.okf/one-user-validation.okf.json",
-      "sha256": "d88955781487809e33a4d6244aac1da5cd0083c1b066d1878f9965c04adfbe07"
+      "sha256": "ff4cab54ceb6eff8fefa9887cf8fd1057c62e93c81a160f26d18932d18571c3e"
     },
     {
       "id": "betterhackdays.docs.organization-setup",
